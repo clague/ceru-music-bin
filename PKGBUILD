@@ -23,7 +23,6 @@ license=('AGPL-3.0-only')
 #     回退自动生效，不再需要替换 asar 字节。
 #   - 上游 v2.8.0 已修复 WM 关闭无视 closeToTray 的 bug（close handler 现在
 #     preventDefault + hide，并用 before-quit 标志区分真实退出），不再需要补丁。
-# 本仓库 native/ 保存上游开源原生模块源码 + run() 修复版，仅作 issue 佐证。
 depends=(
     'electron44'           # 提供 /usr/bin/electron 与 electron44 运行时
     'at-spi2-core'       # 无障碍支持
@@ -44,8 +43,7 @@ _debdir='澜音'         # 上游 deb 内部目录名（中文）
 # 上游 bug（MPRIS 永远超时）：native/external-media-integration/src/sys_media/
 # linux.rs 的 run_mpris_worker() 从不 await player.run()，mpris-server 0.10 的
 # object server 无人驱动，客户端任何方法调用即触发 local_server.rs 内部
-# unwrap(SendError) panic。本仓库 native/ 里保存了上游开源源码 + 已验证的
-# 修复版（select! 驱动 run()），仅作参考与上游 issue 佐证，不参与本包构建。
+# unwrap(SendError) panic。修复思路：select! 驱动 run()，让 object server 有人驱动。
 
 source=("LICENSE::https://raw.githubusercontent.com/timeshiftsauce/CeruMusic/main/LICENSE")
 source_x86_64=("${_debname}::https://github.com/timeshiftsauce/CeruMusic/releases/download/v${pkgver}/${_debname}")
