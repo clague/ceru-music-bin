@@ -22,7 +22,7 @@ license=('AGPL-3.0-only')
 #     模块缺失时保留 Chromium mediaSession 作为 MPRIS 回退。删除 native/ 后
 #     回退自动生效，不再需要替换 asar 字节。实测回退可用，但 D-Bus 名是
 #     org.mpris.MediaPlayer2.chromium.instance<pid>（每次启动 pid 不同），
-#     所以 playerctl 要按 chromium.instance* 匹配，不能写死 CeruMusic。
+#     所以别用 playerctl -p 写死名字，直接不带 -p 或用 playerctl -l 取。
 #   - 上游 v2.8.0 已修复 WM 关闭无视 closeToTray 的 bug（close handler 现在
 #     preventDefault + hide，并用 before-quit 标志区分真实退出），不再需要补丁。
 depends=(
