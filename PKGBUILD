@@ -1,7 +1,7 @@
 # Maintainer: Display-HDMI <wjr2009945@163.com>
 pkgname=ceru-music-bin
 pkgver=2.8.0
-pkgrel=1
+pkgrel=2
 pkgdesc='澜音 - 一款简洁优雅的跨平台音乐播放器，支持获取公开音乐信息和基于插件的播放功能。'
 arch=('x86_64')
 url='https://ceru.docs.shiqianjiang.cn/'
@@ -57,12 +57,15 @@ sha256sums_x86_64=('9c8f407588b338f9107d0cf16f381c78011626aa4d16d83d6ec9736078bc
 
 prepare() {
     # 只解出 app.asar 与 app.asar.unpacked，跳过 218MB 的 electron 二进制、
-    # .pak、locales、v8/icu 快照等运行时文件（全部由 electron44 提供）
+    # .pak、locales、v8/icu 快照等运行时文件（全部由 electron44 提供）。
+    # 图标单独放在 usr/share/icons（v2.8.0 起不再放在 unpacked/resources/），
+    # 一并解出，否则 hicolor 里没有 ceru-music.png，launcher 只能显示占位图标。
     mkdir -p "${srcdir}/debroot"
     bsdtar -xOf "${srcdir}/${_debname}" data.tar.xz \
         | bsdtar -x -C "${srcdir}/debroot" \
             "./opt/${_debdir}/resources/app.asar" \
-            "./opt/${_debdir}/resources/app.asar.unpacked"
+            "./opt/${_debdir}/resources/app.asar.unpacked" \
+            "./usr/share/icons/hicolor"
 
     # 上游原生模块 external-media-integration 的 Linux MPRIS 仍然有 bug（缺
     # player.run() 驱动，D-Bus 接口永远超时，见顶部注释），直接删掉。上游
@@ -118,12 +121,9 @@ fi
 exec /usr/bin/electron44 "\${_flags[@]}" ${_appdir}/resources/app.asar "\$@"
 EOF
 
-    # 3. 图标：deb 自带 16~1024 全套 hicolor 图标
-    for size in 16 24 32 48 64 128 256 512 1024; do
-        local icon="${srcdir}/debroot/opt/${_debdir}/resources/app.asar.unpacked/resources/icons/${size}x${size}.png"
-        [ -f "$icon" ] && install -Dm644 "$icon" \
-            "${pkgdir}/usr/share/icons/hicolor/${size}x${size}/apps/ceru-music.png"
-    done
+    # 3. 图标：deb 在 usr/share/icons/hicolor 下自带 16~1024 全套
+    install -d "${pkgdir}/usr/share/icons"
+    cp -a "${srcdir}/debroot/usr/share/icons/hicolor" "${pkgdir}/usr/share/icons/"
 
     # 4. 桌面入口
     # 注意 StartupWMClass 用 ceru-music 而非上游 deb 写的「澜音」：
