@@ -17,6 +17,9 @@ license=('AGPL-3.0-only')
 #     sys_media/linux.rs 的 run_mpris_worker() 只消费指令，从不 await
 #     player.run()，D-Bus 名字能注册但任何查询都超时（playerctl 实测）。
 #     故 prepare() 继续删除 native/，让 emi loader 走「未找到原生模块」分支。
+#     注意：用系统 electron 时 loader 找的是 process.resourcesPath（实测为
+#     /usr/lib/electron44/resources），不是本包的 resources/，所以 native/
+#     就算装进去也永远加载不到；删掉只是省 3.9MB 和一个假的「已启用」预期。
 #   - 上游 v2.8.0 已修好降级逻辑：只有原生模块存在时才 appendSwitch(
 #     "disable-features","HardwareMediaKeyHandling,MediaSessionService")；
 #     模块缺失时保留 Chromium mediaSession 作为 MPRIS 回退。删除 native/ 后
