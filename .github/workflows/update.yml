@@ -1,6 +1,12 @@
 name: Update ceru-music-bin from upstream
 
 on:
+  # 推 PKGBUILD/.SRCINFO 就同步 AUR（不用等每日定时）。本 workflow 自己的
+  # 提交用 GITHUB_TOKEN 推，GitHub 不会因 GITHUB_TOKEN 的事件再触发 workflow，
+  # 所以不会自激；别把 checkout 的 token 换成 PAT，那样才会无限循环。
+  push:
+    branches: [master]
+    paths: ['PKGBUILD', '.SRCINFO']
   schedule:
     - cron: '0 0 * * *' # daily at 00:00 UTC
   workflow_dispatch:
